@@ -7,5 +7,5 @@ class Blog(BaseModel):
     
 class BlogState(TypedDict):
     topic : str
-    blog = Blog
+    blog : Blog
     current_language : str

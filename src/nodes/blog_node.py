@@ -1,4 +1,6 @@
 from src.states.blogstate import BlogState
+from langchain_core.messages import SystemMessage, HumanMessage
+from src.states.blogstate import Blog
 
 class BlogNode:
     """A class to represent the blog node."""
@@ -26,3 +28,37 @@ class BlogNode:
             
             response = self.llm.invoke(system_message)
             return {'blog' : {'title' : state['blog']['title'], 'content' : response.content}}
+    
+    def translation(self, state:BlogState):
+        """Translate the content to the specified language."""
+        translation_prompt = f"""
+        Translate the following content into {state['current_language']}.
+        - Maintain the original tone, style, and formatting.
+        - Adapt cultural references and idioms to be appropriate for {state['current_language']}.
+
+        ORIGINAL CONTENT:
+        {state['blog']['content']}
+        """
+
+        response = self.llm.invoke(translation_prompt)
+
+        return {
+            "blog": {
+                "title": state["blog"]["title"],
+                "content": response.content
+            },
+            "current_language": state["current_language"]
+        }
+    
+    def route(self, state : BlogState):
+        return {'current_language' : state['current_language']}
+    
+    def route_decision(self, state: BlogState):
+        """Route the content to the respective translation function."""
+        
+        if state["current_language"] == "hindi":
+            return "hindi"
+        elif state["current_language"] == "french":
+            return "french"
+        else:
+            return state['current_language']
